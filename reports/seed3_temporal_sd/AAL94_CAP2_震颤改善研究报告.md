@@ -12,43 +12,43 @@ AAL94 包含 78 个皮层区和 16 个深部区；15 名健康对照和 25 名�
 
 对每次扫描的每个脑区分别去趋势、去均值，经 0.04–0.07 Hz 二阶 Butterworth 双向滤波得到信号 y<sub>r</sub>(t)，再用 Hilbert 变换提取相位。
 
-<img src="equations/step-1.png" alt="滤波信号的解析相位对 2π 取模" width="432">
+<img src="equations/step-1.png" alt="滤波信号的解析相位对 2π 取模" width="588">
 
 ### 2. 计算相位偏移
 
 以脑区 r 在本次扫描全部 T 帧的圆形均值 μ<sub>r</sub> 为基线，将每帧的有符号偏移折回 [−π, π)。
 
-<img src="equations/step-2.png" alt="沿时间取相位圆形均值，再计算有符号角度偏移" width="422">
+<img src="equations/step-2.png" alt="沿时间取相位圆形均值，再计算有符号角度偏移" width="588">
 
 ### 3. 用普通时间标准差缩放
 
 将每个脑区的偏移除以该脑区在本次扫描内的普通样本标准差，把同一帧的 94 个值组成空间图 <b>X</b><sub>t</sub>。
 
-<img src="equations/step-3.png" alt="每个脑区的偏移除以该脑区的时间样本标准差" width="264">
+<img src="equations/step-3.png" alt="每个脑区的偏移除以该脑区的时间样本标准差" width="588">
 
 ### 4. 训练四个 CAP 模板
 
 按人均衡抽取 8,400 帧（每名对照 210 帧，每名患者 OFF、ON 各 105 帧），用空间 Pearson 相关距离做 K=4 的 K-means，取 50 次初始化中总距离最小的解（𝒯 为训练帧集合）。
 
-<img src="equations/step-4.png" alt="以一减空间相关为距离，最小化训练帧到所属中心的总距离" width="331">
+<img src="equations/step-4.png" alt="以一减空间相关为距离，最小化训练帧到所属中心的总距离" width="588">
 
 ### 5. 分配逐帧状态
 
 固定四个模板 C<sub>k</sub>，把全部 13,647 帧分别归入空间相关最高的模板，按原始帧序得到每次扫描的状态序列。
 
-<img src="equations/step-5.png" alt="选择与当前帧空间相关最大的模板" width="396">
+<img src="equations/step-5.png" alt="选择与当前帧空间相关最大的模板" width="588">
 
 ### 6. 计算 CAP2 动态指标
 
 在每次扫描内，用 CAP2 各连续段的帧数 ℓ<sub>m</sub> 和相邻帧转移计数 N<sub>2j</sub>，计算平均驻留时间 D<sub>2</sub>、保持概率 P<sub>22</sub> 和外向转移熵 H<sub>2</sub>。
 
-<img src="equations/step-6.png" alt="平均驻留时间、逐行归一化转移概率与外向转移熵" width="371">
+<img src="equations/step-6.png" alt="平均驻留时间、逐行归一化转移概率与外向转移熵" width="588">
 
 ### 7. 检验与震颤改善的关联
 
 对 OFF 震颤评分 S<sub>OFF</sub> &gt; 0 的 19 名患者，计算每项动态指标 M 的 ON−OFF 变化与震颤改善率的 Spearman 相关，用 200,000 次患者级双侧置换求 p 值、10,000 次患者级 bootstrap 求 95% 置信区间。
 
-<img src="equations/step-7.png" alt="患者内指标变化与震颤改善率之间的 Spearman 秩相关" width="262">
+<img src="equations/step-7.png" alt="患者内指标变化与震颤改善率之间的 Spearman 秩相关" width="588">
 
 ## AAL94 主要结果
 
