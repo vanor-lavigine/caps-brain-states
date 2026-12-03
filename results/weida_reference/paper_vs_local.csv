@@ -1,0 +1,13 @@
+﻿paper_location,quantity,unit,paper,local_105_R2020b,paper_doi
+Table 1,"UPDRS-III total score, DBS-OFF, mean",points,53.32,53.32,10.1038/s41531-026-01354-3
+Table 1,"UPDRS-III total score, DBS-OFF, SD",points,15.77,15.767612374738288,10.1038/s41531-026-01354-3
+Table 1,"UPDRS-III total score, DBS-ON, mean",points,32.64,32.64,10.1038/s41531-026-01354-3
+Table 1,"UPDRS-III total score, DBS-ON, SD",points,11.32,11.323886258701117,10.1038/s41531-026-01354-3
+Table 1,UPDRS-III score decrease (OFF minus ON),points,20.68,20.68,10.1038/s41531-026-01354-3
+Table 1,"UPDRS-III score decrease, paired t statistic",t,8.19,8.19217120627229,10.1038/s41531-026-01354-3
+Table 1,"UPDRS-III score decrease, paired FDR p",p,<1e-6,1.0340010412822265e-07,10.1038/s41531-026-01354-3
+Table S3,"S1 to S2 transition probability, DBS-OFF, mean",%,6,6.023868824986789,10.1038/s41531-026-01354-3
+Table S3,"S1 to S2 transition probability, DBS-ON, mean",%,9,8.707359715066163,10.1038/s41531-026-01354-3
+Table S3,"S1 to S2 transition probability increase, paired raw p",p,0.048,0.03680070222311612,10.1038/s41531-026-01354-3
+Fig. 3D / Table S4,"Delta S1 to S2 vs. UPDRS-III improvement, Spearman rho",rho,0.555,0.5084615384615384,10.1038/s41531-026-01354-3
+Fig. 3D / Table S4,"Delta S1 to S2 vs. UPDRS-III improvement, BH p",p,0.012,0.023625701927899336,10.1038/s41531-026-01354-3
