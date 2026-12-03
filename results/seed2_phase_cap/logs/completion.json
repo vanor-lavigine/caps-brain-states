@@ -1,0 +1,15 @@
+{
+  "scans_each": 65,
+  "frames_each": 13647,
+  "clinical_tests": 340,
+  "reports": 7,
+  "iso": "isolated seed2 only",
+  "phase_QC": "completed",
+  "training": "completed",
+  "mapping": "verified",
+  "topography": "PNG verified",
+  "dynamics": "completed",
+  "clinical": "completed",
+  "weida": "completed",
+  "direct_comparison": "completed"
+}

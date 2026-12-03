@@ -1,5 +1,13 @@
 # CAPS 脑状态
 
+## 相位 CAP 分支 · Seed 2
+
+本分支从瞬时相位重新识别状态。先读 [Seed 2 总报告](reports/seed2_phase_cap/SEED2_FINAL_REPORT.md) 和 [AAL94 四个状态的 Yeo-7 解释](reports/seed2_phase_cap/AAL94_P1_P3_Yeo7.md)。AAL94 主模型中，P1→P3 转移概率变化与步态改善率相关（n=24，ρ=0.769，两图谱 340 项统一置换 BH q=0.0085）。对应边在 Schaefer400 中未复现，详见[稳健性检验](results/seed2_phase_cap/sensitivity/discovered_edge_checks.csv)。
+
+[相位聚类代码](scripts/phase_cap/train.py) · [相位拓扑图](reports/seed2_phase_cap/03_phase_topography.md) · [340 项临床检验](results/seed2_phase_cap/motor_associations/all_tests_refined.csv)
+
+## 既有振幅 CAP 分析
+
 本仓库记录 PD 患者丘脑底核脑深部刺激（STN-DBS）的 K=4 共激活模式（CAP）分析，进度截至 2026-12-03。**两种分区均显示，视觉网络相对升高、额顶控制网络相对降低的状态在 OFF 时较健康对照少见，ON 后出现率回升。** 两种分区使用同一队列。该状态出现率变化与患者步态改善率的关联均未达到显著。
 
 **最新进展见 [Seed 1：CAP 动态与运动改善](reports/seed1_CAP_motor_association.md)。** 报告记录 25 名患者的关联检验、留一患者分析及与 WEiDA 的对照。空间图、状态出现率与转移矩阵的前期结果见[跨图谱综合报告](reports/2026-12-03_最新进度.md)。
