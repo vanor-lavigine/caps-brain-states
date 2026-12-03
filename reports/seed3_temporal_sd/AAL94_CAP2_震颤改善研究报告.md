@@ -10,67 +10,106 @@ AAL94 包含 78 个皮层区和 16 个深部区；15 名健康对照和 25 名�
 
 ### 1. 提取瞬时相位
 
-对每次扫描的每个脑区分别去趋势、去均值，经 0.04–0.07 Hz 二阶 Butterworth 双向滤波得到信号 \(y_r(t)\)，再用 Hilbert 变换提取相位。
+对每次扫描的每个脑区分别去趋势、去均值，经 0.04–0.07 Hz 二阶 Butterworth 双向滤波得到信号 $`y_r(t)`$，再用 Hilbert 变换提取相位。
 
-$$
-\theta_r(t)=\arg\!\left(y_r(t)+i\,\mathcal H[y_r](t)\right)\bmod 2\pi
-$$
+```math
+\theta_r(t)=\arg\!\left(y_r(t)+i\,\mathcal{H}[y_r](t)\right)\bmod 2\pi
+```
 
 ### 2. 计算相位偏移
 
-以脑区 \(r\) 在本次扫描全部 \(T\) 帧的圆形均值 \(\mu_r\) 为基线，将每帧的有符号偏移折回 \([-\pi,\pi)\)。
+以脑区 $`r`$ 在本次扫描全部 $`T`$ 帧的圆形均值 $`\mu_r`$ 为基线，将每帧的有符号偏移折回 $`[-\pi,\pi)`$。
 
-$$
+```math
 \mu_r=\arg\!\left(\frac1T\sum_{t=1}^{T}e^{i\theta_r(t)}\right)\bmod 2\pi,\qquad
 \delta_r(t)=[(\theta_r(t)-\mu_r+\pi)\bmod 2\pi]-\pi
-$$
+```
 
 ### 3. 用普通时间标准差缩放
 
-将每个脑区的偏移除以该脑区在本次扫描内的普通样本标准差，把同一帧的 94 个值组成空间图 \(\mathbf X_t\)。
+将每个脑区的偏移除以该脑区在本次扫描内的普通样本标准差，把同一帧的 94 个值组成空间图 $`\mathbf X_t`$。
 
-$$
-s_r=\sqrt{\frac{\sum_{t=1}^{T}(\delta_r(t)-\bar\delta_r)^2}{T-1}},\qquad
+```math
+s_r=\sqrt{\frac{\sum_{t=1}^{T}(\delta_r(t)-\bar{\delta}_r)^2}{T-1}},\qquad
 X_r(t)=\frac{\delta_r(t)}{s_r},\qquad
-\mathbf X_t=(X_1(t),\ldots,X_{94}(t))
-$$
+\mathbf{X}_t=(X_1(t),\ldots,X_{94}(t))
+```
 
 ### 4. 训练四个 CAP 模板
 
-按人均衡抽取 8,400 帧（每名对照 210 帧，每名患者 OFF、ON 各 105 帧），用空间 Pearson 相关距离做 K=4 的 K-means，取 50 次初始化中总距离最小的解。
+按人均衡抽取 8,400 帧（每名对照 210 帧，每名患者 OFF、ON 各 105 帧），用空间 Pearson 相关距离做 K=4 的 K-means，取 50 次初始化中总距离最小的解（# AAL94 相位脑状态动力学与 STN-DBS 后震颤改善
 
-$$
-d(\mathbf X_t,C_k)=1-\operatorname{corr}_{r}(\mathbf X_t,C_k),\qquad
-J=\sum_{t\in\mathrm{训练帧}}\min_{k=1,\ldots,4}d(\mathbf X_t,C_k)
-$$
+**研究进度报告 · 2026 年 12 月 3 日**
+
+在 19 名可计算震颤改善率的帕金森病患者中，DBS 开启相对关闭时，AAL94 CAP2 的平均驻留时间变化越偏向缩短、保持在该状态的概率变化越偏向下降、下一帧状态的转移熵变化越偏向升高，震颤改善率越高。三项关联均通过各自指标类型内的多重比较校正，但在原实验全部 640 项探索性检验中，联合校正均为 **q=0.0725**。现阶段将其记为一条与状态持续性有关的探索性线索。
+
+## 计算流程
+
+AAL94 包含 78 个皮层区和 16 个深部区；15 名健康对照和 25 名配对患者共提供 65 次扫描、13,647 帧，TR 为 2.1 秒。
+
+### 1. 提取瞬时相位
+
+对每次扫描的每个脑区分别去趋势、去均值，经 0.04–0.07 Hz 二阶 Butterworth 双向滤波得到信号 $`y_r(t)`$，再用 Hilbert 变换提取相位。
+
+```math
+\theta_r(t)=\arg\!\left(y_r(t)+i\,\mathcal{H}[y_r](t)\right)\bmod 2\pi
+```
+
+### 2. 计算相位偏移
+
+以脑区 $`r`$ 在本次扫描全部 $`T`$ 帧的圆形均值 $`\mu_r`$ 为基线，将每帧的有符号偏移折回 $`[-\pi,\pi)`$。
+
+```math
+\mu_r=\arg\!\left(\frac1T\sum_{t=1}^{T}e^{i\theta_r(t)}\right)\bmod 2\pi,\qquad
+\delta_r(t)=[(\theta_r(t)-\mu_r+\pi)\bmod 2\pi]-\pi
+```
+
+### 3. 用普通时间标准差缩放
+
+将每个脑区的偏移除以该脑区在本次扫描内的普通样本标准差，把同一帧的 94 个值组成空间图 $`\mathbf X_t`$。
+
+```math
+s_r=\sqrt{\frac{\sum_{t=1}^{T}(\delta_r(t)-\bar{\delta}_r)^2}{T-1}},\qquad
+X_r(t)=\frac{\delta_r(t)}{s_r},\qquad
+\mathbf{X}_t=(X_1(t),\ldots,X_{94}(t))
+```
+
+### 4. 训练四个 CAP 模板
+
+按人均衡抽取 8,400 帧（每名对照 210 帧，每名患者 OFF、ON 各 105 帧），用空间 Pearson 相关距离做 K=4 的 K-means，取 50 次初始化中\mathcal{T}`$ 为训练帧集合）。
+
+```math
+d(\mathbf{X}_t,C_k)=1-\operatorname{corr}_{r}(\mathbf{X}_t,C_k),\qquad
+J=\sum_{t\in\mathcal{T}}\min_{k=1,\ldots,4}d(\mathbf{X}_t,C_k)
+```
 
 ### 5. 分配逐帧状态
 
-固定四个模板 \(C_k\)，把全部 13,647 帧分别归入空间相关最高的模板，按原始帧序得到每次扫描的状态序列。
+固定四个模板 $`C_k`$，把全部 13,647 帧分别归入空间相关最高的模板，按原始帧序得到每次扫描的状态序列。
 
-$$
-L_t=\underset{k=1,\ldots,4}{\arg\max}\;\operatorname{corr}_{r}(\mathbf X_t,C_k)
-$$
+```math
+L_t=\underset{k=1,\ldots,4}{\arg\max}\;\operatorname{corr}_{r}(\mathbf{X}_t,C_k)
+```
 
 ### 6. 计算 CAP2 动态指标
 
-在每次扫描内，用 CAP2 各连续段的帧数 \(\ell_m\) 和相邻帧转移计数 \(N_{2j}\)，计算平均驻留时间 \(D_2\)、保持概率 \(P_{22}\) 和外向转移熵 \(H_2\)。
+在每次扫描内，用 CAP2 各连续段的帧数 $`\ell_m`$ 和相邻帧转移计数 $`N_{2j}`$，计算平均驻留时间 $`D_2`$、保持概率 $`P_{22}`$ 和外向转移熵 $`H_2`$。
 
-$$
+```math
 D_2=2.1\,\mathrm{s}\times\operatorname{mean}_m(\ell_m),\qquad
 P_{2j}=\frac{N_{2j}}{\sum_{k=1}^{4}N_{2k}},\qquad
 H_2=-\sum_{j=1}^{4}P_{2j}\ln P_{2j}\quad(0\ln0=0)
-$$
+```
 
 ### 7. 检验与震颤改善的关联
 
-对 OFF 震颤评分 \(S_{\rm OFF}>0\) 的 19 名患者，计算每项动态指标 \(M\) 的 ON−OFF 变化与震颤改善率的 Spearman 相关，用 200,000 次患者级双侧置换求 p 值、10,000 次患者级 bootstrap 求 95% 置信区间。
+对 OFF 震颤评分 $`S_{\rm OFF}>0`$ 的 19 名患者，计算每项动态指标 $`M`$ 的 ON−OFF 变化与震颤改善率的 Spearman 相关，用 200,000 次患者级双侧置换求 p 值、10,000 次患者级 bootstrap 求 95% 置信区间。
 
-$$
-\Delta M=M_{\rm ON}-M_{\rm OFF},\qquad
-I=\frac{S_{\rm OFF}-S_{\rm ON}}{S_{\rm OFF}},\qquad
+```math
+\Delta M=M_{\mathrm{ON}}-M_{\mathrm{OFF}},\qquad
+I=\frac{S_{\mathrm{OFF}}-S_{\mathrm{ON}}}{S_{\mathrm{OFF}}},\qquad
 \rho=\operatorname{Spearman}(\Delta M,I)
-$$
+```
 
 ## AAL94 主要结果
 
