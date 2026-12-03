@@ -10,67 +10,45 @@ AAL94 包含 78 个皮层区和 16 个深部区；15 名健康对照和 25 名�
 
 ### 1. 提取瞬时相位
 
-对每次扫描的每个脑区分别去趋势、去均值，经 0.04–0.07 Hz 二阶 Butterworth 双向滤波得到信号 $`y_r(t)`$，再用 Hilbert 变换提取相位。
+对每次扫描的每个脑区分别去趋势、去均值，经 0.04–0.07 Hz 二阶 Butterworth 双向滤波得到信号 y<sub>r</sub>(t)，再用 Hilbert 变换提取相位。
 
-```math
-\theta_r(t)=\arg\!\left(y_r(t)+i\,\mathcal{H}[y_r](t)\right)\bmod 2\pi
-```
+<img src="equations/step-1.png" alt="滤波信号的解析相位对 2π 取模" width="432">
 
 ### 2. 计算相位偏移
 
-以脑区 $`r`$ 在本次扫描全部 $`T`$ 帧的圆形均值 $`\mu_r`$ 为基线，将每帧的有符号偏移折回 $`[-\pi,\pi)`$。
+以脑区 r 在本次扫描全部 T 帧的圆形均值 μ<sub>r</sub> 为基线，将每帧的有符号偏移折回 [−π, π)。
 
-```math
-\mu_r=\arg\!\left(\frac1T\sum_{t=1}^{T}e^{i\theta_r(t)}\right)\bmod 2\pi,\qquad
-\delta_r(t)=[(\theta_r(t)-\mu_r+\pi)\bmod 2\pi]-\pi
-```
+<img src="equations/step-2.png" alt="沿时间取相位圆形均值，再计算有符号角度偏移" width="422">
 
 ### 3. 用普通时间标准差缩放
 
-将每个脑区的偏移除以该脑区在本次扫描内的普通样本标准差，把同一帧的 94 个值组成空间图 $`\mathbf X_t`$。
+将每个脑区的偏移除以该脑区在本次扫描内的普通样本标准差，把同一帧的 94 个值组成空间图 <b>X</b><sub>t</sub>。
 
-```math
-s_r=\sqrt{\frac{\sum_{t=1}^{T}(\delta_r(t)-\bar{\delta}_r)^2}{T-1}},\qquad
-X_r(t)=\frac{\delta_r(t)}{s_r},\qquad
-\mathbf{X}_t=(X_1(t),\ldots,X_{94}(t))
-```
+<img src="equations/step-3.png" alt="每个脑区的偏移除以该脑区的时间样本标准差" width="264">
 
 ### 4. 训练四个 CAP 模板
 
-按人均衡抽取 8,400 帧（每名对照 210 帧，每名患者 OFF、ON 各 105 帧），用空间 Pearson 相关距离做 K=4 的 K-means，取 50 次初始化中总距离最小的解（$`\mathcal{T}`$ 为训练帧集合）。
+按人均衡抽取 8,400 帧（每名对照 210 帧，每名患者 OFF、ON 各 105 帧），用空间 Pearson 相关距离做 K=4 的 K-means，取 50 次初始化中总距离最小的解（𝒯 为训练帧集合）。
 
-```math
-d(\mathbf{X}_t,C_k)=1-\operatorname{corr}_{r}(\mathbf{X}_t,C_k),\qquad
-J=\sum_{t\in\mathcal{T}}\min_{k=1,\ldots,4}d(\mathbf{X}_t,C_k)
-```
+<img src="equations/step-4.png" alt="以一减空间相关为距离，最小化训练帧到所属中心的总距离" width="331">
 
 ### 5. 分配逐帧状态
 
-固定四个模板 $`C_k`$，把全部 13,647 帧分别归入空间相关最高的模板，按原始帧序得到每次扫描的状态序列。
+固定四个模板 C<sub>k</sub>，把全部 13,647 帧分别归入空间相关最高的模板，按原始帧序得到每次扫描的状态序列。
 
-```math
-L_t=\underset{k=1,\ldots,4}{\arg\max}\;\operatorname{corr}_{r}(\mathbf{X}_t,C_k)
-```
+<img src="equations/step-5.png" alt="选择与当前帧空间相关最大的模板" width="396">
 
 ### 6. 计算 CAP2 动态指标
 
-在每次扫描内，用 CAP2 各连续段的帧数 $`\ell_m`$ 和相邻帧转移计数 $`N_{2j}`$，计算平均驻留时间 $`D_2`$、保持概率 $`P_{22}`$ 和外向转移熵 $`H_2`$。
+在每次扫描内，用 CAP2 各连续段的帧数 ℓ<sub>m</sub> 和相邻帧转移计数 N<sub>2j</sub>，计算平均驻留时间 D<sub>2</sub>、保持概率 P<sub>22</sub> 和外向转移熵 H<sub>2</sub>。
 
-```math
-D_2=2.1\,\mathrm{s}\times\operatorname{mean}_m(\ell_m),\qquad
-P_{2j}=\frac{N_{2j}}{\sum_{k=1}^{4}N_{2k}},\qquad
-H_2=-\sum_{j=1}^{4}P_{2j}\ln P_{2j}\quad(0\ln0=0)
-```
+<img src="equations/step-6.png" alt="平均驻留时间、逐行归一化转移概率与外向转移熵" width="371">
 
 ### 7. 检验与震颤改善的关联
 
-对 OFF 震颤评分 $`S_{\rm OFF}>0`$ 的 19 名患者，计算每项动态指标 $`M`$ 的 ON−OFF 变化与震颤改善率的 Spearman 相关，用 200,000 次患者级双侧置换求 p 值、10,000 次患者级 bootstrap 求 95% 置信区间。
+对 OFF 震颤评分 S<sub>OFF</sub> &gt; 0 的 19 名患者，计算每项动态指标 M 的 ON−OFF 变化与震颤改善率的 Spearman 相关，用 200,000 次患者级双侧置换求 p 值、10,000 次患者级 bootstrap 求 95% 置信区间。
 
-```math
-\Delta M=M_{\rm ON}-M_{\rm OFF},\qquad
-I=\frac{S_{\rm OFF}-S_{\rm ON}}{S_{\rm OFF}},\qquad
-\rho=\operatorname{Spearman}(\Delta M,I)
-```
+<img src="equations/step-7.png" alt="患者内指标变化与震颤改善率之间的 Spearman 秩相关" width="262">
 
 ## AAL94 主要结果
 
